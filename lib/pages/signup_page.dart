@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../widgets/button.dart';
 import '../widgets/textfield.dart';
 import 'login_page.dart';
 
@@ -14,23 +13,20 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  String role = "Traveller";
-  bool agreeTerms = false;
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
+  String selectedRole = "Traveller";
   String errorText = "";
 
-  void handleSignup() {
+  void handleCreateAccount() {
     if (nameController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
-        passwordController.text.trim().isEmpty) {
+        passwordController.text.trim().length < 8 ||
+        phoneController.text.trim().isEmpty ||
+        addressController.text.trim().isEmpty) {
       setState(() {
-        errorText = "Fill all fields (please fill all the value)";
-      });
-      return;
-    }
-
-    if (!agreeTerms) {
-      setState(() {
-        errorText = "Please agree to the terms to continue";
+        errorText =
+            "Please complete all fields (password at least 8 characters)";
       });
       return;
     }
@@ -45,163 +41,198 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
+  Widget buildRolePill(String roleName) {
+    final bool isSelected = selectedRole == roleName;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedRole = roleName;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFE7F0EC) : Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF245B45) : Colors.grey.shade300,
+            width: isSelected ? 1.4 : 1,
+          ),
+        ),
+        child: Text(
+          roleName,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected ? const Color(0xFF245B45) : const Color(0xFF4A5550),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF0F5EF),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
-
-              // Top Brand Header
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.landscape, color: Color(0xFF245B45), size: 28),
-                  SizedBox(width: 8),
-                  Text(
-                    "GHUMANTE",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF245B45),
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // Centered Title + Divider
               const Text(
-                "Create account",
+                "GHUMANTE",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF245B45),
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                "Create your account",
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E2923),
+                  color: Color(0xFF18221D),
                 ),
               ),
-              const SizedBox(height: 10),
-              Divider(color: Colors.grey.shade300, thickness: 1),
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
+              const Text(
+                "A few details, then you're ready to explore.",
+                style: TextStyle(fontSize: 14, color: Color(0xFF5A6962)),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                "Account details",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF18221D),
+                ),
+              ),
+              const SizedBox(height: 14),
 
               AppTextField(
                 controller: nameController,
-                topLabel: "Full name",
-                hintText: "Your name",
-                prefixIcon: Icons.person_outline,
+                label: "Full name",
+                hintText: "Asha Thapa",
               ),
-
               const SizedBox(height: 14),
 
               AppTextField(
                 controller: emailController,
-                topLabel: "Email",
-                hintText: "you@example.com",
-                prefixIcon: Icons.mail_outline,
+                label: "Email",
+                hintText: "asha@email.com",
+                keyboardType: TextInputType.emailAddress,
               ),
-
               const SizedBox(height: 14),
 
               AppTextField(
                 controller: passwordController,
-                topLabel: "Password",
-                hintText: "Password",
-                prefixIcon: Icons.lock_outline,
+                label: "Password",
+                hintText: "At least 8 characters",
                 isPassword: true,
               ),
-
               const SizedBox(height: 14),
 
-              DropdownButtonFormField<String>(
-                value: role,
-                decoration: InputDecoration(
-                  labelText: "Role",
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                items: const [
-                  DropdownMenuItem(value: "Traveller", child: Text("Traveller")),
-                  DropdownMenuItem(value: "Admin", child: Text("Admin")),
-                ],
-                onChanged: (val) {
-                  if (val != null) {
-                    setState(() {
-                      role = val;
-                    });
-                  }
-                },
+              AppTextField(
+                controller: phoneController,
+                label: "Phone number",
+                hintText: "98XXXXXXXX",
+                keyboardType: TextInputType.phone,
               ),
+              const SizedBox(height: 14),
 
+              AppTextField(
+                controller: addressController,
+                label: "Address",
+                hintText: "Kathmandu, Nepal",
+              ),
+              const SizedBox(height: 16),
+
+              const Text(
+                "Choose your role",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1E2923),
+                ),
+              ),
               const SizedBox(height: 8),
-
               Row(
                 children: [
-                  Checkbox(
-                    value: agreeTerms,
-                    activeColor: const Color(0xFF245B45),
-                    onChanged: (val) {
-                      setState(() {
-                        agreeTerms = val ?? false;
-                      });
-                    },
-                  ),
-                  const Expanded(
-                    child: Text(
-                      "I agree to the Terms & Travel Guidelines",
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
+                  buildRolePill("Traveller"),
+                  const SizedBox(width: 10),
+                  buildRolePill("Admin"),
                 ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                "Admin access needs approval.",
+                style: TextStyle(fontSize: 12, color: Color(0xFF6B7A73)),
               ),
 
               if (errorText.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 Text(
                   errorText,
                   style: const TextStyle(color: Colors.red, fontSize: 13),
                 ),
               ],
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
 
-              AppButton(text: "Create account", onPressed: handleSignup),
-
-              const Spacer(),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Already have an account? "),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoginPage(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      "Sign in",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF245B45),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: handleCreateAccount,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF245B45),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                ],
+                  child: const Text(
+                    "Create account",
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Center(
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginPage(),
+                      ),
+                    );
+                  },
+                  child: const Text.rich(
+                    TextSpan(
+                      text: "Already registered? ",
+                      style: TextStyle(fontSize: 13, color: Color(0xFF5A6962)),
+                      children: [
+                        TextSpan(
+                          text: "Sign in",
+                          style: TextStyle(
+                            color: Color(0xFF245B45),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
             ],
